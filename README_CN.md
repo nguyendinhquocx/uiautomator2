@@ -484,7 +484,7 @@ Note: click, swipe, drag operations support percentage position values. Example:
     d.screenshot("home.jpg")
 
     # get PIL.Image formatted images. Naturally, you need pillow installed first
-    image = d.screenshot() # default format="pillow"
+    image = d.screenshot() # default format="pillow", JPEG quality=80
     image.save("home.jpg") # or home.png. Currently, only png and jpg are supported
 
     # get opencv formatted images. Naturally, you need numpy and cv2 installed first
@@ -492,9 +492,13 @@ Note: click, swipe, drag operations support percentage position values. Example:
     image = d.screenshot(format='opencv')
     cv2.imwrite('home.jpg', image)
 
-    # get raw jpeg data
-    imagebin = d.screenshot(format='raw')
-    open("some.jpg", "wb").write(imagebin)
+    # tune the JPEG quality (1-100) to trade file size for fidelity
+    d.screenshot("small.jpg", quality=50)
+
+    # quality=None asks the uiautomator server for a PNG instead of a JPEG, so
+    # pixel colors stay exact. Save as .png, a .jpg save compresses again.
+    image = d.screenshot(quality=None)
+    image.save("lossless.png")
     ```
 
 * Dump UI hierarchy
@@ -709,7 +713,7 @@ Selector supports below parameters. Refer to [UiSelector Java doc](http://develo
 * Get/Set/Clear text of an editable field (e.g., EditText widgets)
 
     ```python
-    d(text="Settings").get_text()  # get widget text
+    d(text="Settings").text  # 获取控件文本，等同于 get_text()
     d(text="Settings").set_text("My text...")  # set the text
     d(text="Settings").clear_text()  # clear the text
     ```
@@ -873,7 +877,7 @@ d.send_action() # 根据输入框的需求，自动执行回车、搜索等指�
 d.hide_keyboard() # 隐藏输入法
 ```
 
-输入法send_keys的时候，优先使用剪贴板进行输入。如果剪贴板接口无法使用，会安装 `u2.apk` 内置的输入法进行输入。
+输入法send_keys的时候，优先使用剪贴板进行输入：它会先读取当前剪贴板，粘贴文本后再尽力恢复之前的文本（仅恢复文本类型的剪贴板，非文本内容会被替换为空内容）。如果剪贴板接口无法使用，会安装 `u2.apk` 内置的输入法进行输入。
 
 
 ```python
@@ -1292,6 +1296,7 @@ https://www.cnblogs.com/insist8089/p/6898181.html
 - https://github.com/zhangzhao4444/Maxim 基于Uiautomator的monkey
 - http://www.sikulix.com/ 基于图像识别的自动化测试框架，非常的老牌
 - http://airtest.netease.com/ 本项目的前身，后来被网易广州团队接手并继续优化。实现有一个不错的IDE (archived)
+- https://benchfleet.com BenchFleet：在一台电脑上运行和自动化多台真实安卓手机的桌面应用，使用 uiautomator2 读取并操作每台手机的界面，用于工作流、测试和 AI 代理（商业软件，3 台手机以内免费）
 
 排名有先后，欢迎补充
 
